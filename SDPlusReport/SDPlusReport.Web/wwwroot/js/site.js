@@ -1,6 +1,7 @@
 ﻿//const { data } = require("jquery");
 
 let BaseUrl = window.location.href;
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 $(function () {
     $('#txtStartDate').datetimepicker({
@@ -1600,11 +1601,30 @@ function GenerateReportTable(objRpt) {
         columns.push({ data: "vCollabId", width: 80 });
         columns.push({ data: "accountId", width: 70 });
         columns.push({ data: "accountName" });
-        columns.push({ data: "createdDate" });
-        columns.push({ data: "accountActivity" });
-        columns.push({ data: "lastWorkLog" });
+        columns.push({
+            data: "accountCreateDate", render: function (data, type) {
+                if (type === 'display' || type === 'filter') {
+                    if (!data) return '';
+                    const [y, m, d] = data.substring(0, 10).split('-');
+                    return `${y}-${months[parseInt(m, 10) - 1]}-${d}`;
+                }
+                return data; 
+            }
+        });
+        columns.push({ data: "accountActivity" });        
         columns.push({ data: "projectId", width: 70 });
-        columns.push({ data: "projectName" });        
+        columns.push({ data: "projectName" });
+        columns.push({
+            data: "projectCreateDate", render: function (data, type) {
+                if (type === 'display' || type === 'filter') {
+                    if (!data) return '';
+                    const [y, m, d] = data.substring(0, 10).split('-');
+                    return `${y}-${months[parseInt(m, 10) - 1]}-${d}`;
+                }
+                return data; 
+            }
+        });
+        columns.push({ data: "lastWorkLog" });
 
         tableName = "#tblReportInventory";
         $("#tblReportInventory").removeClass("d-none");
