@@ -931,13 +931,14 @@ namespace SDPlusReport.Data
                 //------------------------
                 strQuery.Append("SELECT CI.udf_long2 AS ClientID, CI.udf_char5 AS ClientName, CI.udf_long1 AS VCollabID,AD.org_id AS AccountID,");
                 strQuery.Append("AD.org_name AS AccountName, PACI.UDF_CHAR4 AS AccountActivity,");
-                strQuery.Append("TO_CHAR(TO_TIMESTAMP(createdtime / 1000.0) AT TIME ZONE 'Asia/Kolkata', 'YYYY-Mon-DD') AS CreatedDate, ");
+                strQuery.Append("TO_CHAR(TO_TIMESTAMP(SDO.createdtime / 1000.0) AT TIME ZONE 'Asia/Kolkata', 'YYYY-Mon-DD') AS AccountCreateDate, ");
+                strQuery.Append(" TO_CHAR(TO_TIMESTAMP(PD.createdtime / 1000.0) AT TIME ZONE 'Asia/Kolkata', 'YYYY-Mon-DD') AS ProjectCreateDate, ");
               //  strQuery.Append("(SELECT TO_CHAR(TO_TIMESTAMP(MAX(PD2.createdtime) / 1000), 'YYYY-Mon-DD') ");
                // strQuery.Append("FROM PROJECTDETAILS PD2 ");
               //  strQuery.Append("JOIN PROJECTACCMAPPING PAM2 ON PAM2.PROJECTID = PD2.PROJECTID ");
               //  strQuery.Append("WHERE PAM2.ACCOUNTID = AD.ORG_ID ) AS CreatedDate, ");
-                strQuery.Append("(SELECT TO_CHAR(TO_TIMESTAMP(MAX(CH.ts_endtime) / 1000),'YYYY-Mon-DD') ");
-                strQuery.Append("FROM CHARGESTABLE CH ");
+                strQuery.Append("(SELECT TO_CHAR(TO_TIMESTAMP(MAX(CH.ts_endtime) / 1000.0) AT TIME ZONE 'Asia/Kolkata', 'YYYY-Mon-DD') ");
+                strQuery.Append("FROM CHARGESTABLE CH ");                 
                 strQuery.Append("JOIN TASKTOCHARGE TTC ON TTC.CHARGEID = CH.CHARGEID ");
                 strQuery.Append("JOIN TASKTOPROJECTS TTP ON TTP.TASKID = TTC.TASKID ");
                 strQuery.Append("JOIN PROJECTDETAILS PD3 ON PD3.PROJECTID = TTP.PROJECTID ");
@@ -945,6 +946,7 @@ namespace SDPlusReport.Data
                 strQuery.Append("WHERE PAM3.ACCOUNTID = AD.ORG_ID) AS LastWorkLog, ");
                 strQuery.Append("PD.ProjectID AS ProjectID, PD.Title AS ProjectName ");
                 strQuery.Append("FROM ACCOUNTDEFINITION AD ");
+                strQuery.Append("JOIN SDOrganization SDO ON SDO.org_Id= AD.ORG_ID ");
                 strQuery.Append("JOIN PORTALACCOUNTS PA ON PA.AccountID = AD.ORG_ID ");
                 strQuery.Append("JOIN ACCOUNTADDITIONALFIELDS CI ON CI.Instance_Id = PA.AccountID ");
                 strQuery.Append("LEFT JOIN PROJECTACCMAPPING PAM ON PAM.AccountID = PA.AccountID ");
@@ -960,15 +962,18 @@ namespace SDPlusReport.Data
                 {
                     var objReport = new Inventory()
                     {
-                        AccountId = (reader["AccountId"] is DBNull ? "" : reader["AccountId"].ToString()),
-                        AccountName = (string)(reader["AccountName"] is DBNull ? "" : reader["AccountName"]),
                         ClientId = (reader["ClientId"] is DBNull ? "" : reader["ClientId"].ToString()),
                         ClientName = (string)(reader["ClientName"] is DBNull ? "" : reader["ClientName"]),
+                        VCollabId = (reader["VCollabID"] is DBNull ? "" : reader["VCollabID"].ToString()),
+                        AccountId = (reader["AccountId"] is DBNull ? "" : reader["AccountId"].ToString()),
+                        AccountName = (string)(reader["AccountName"] is DBNull ? "" : reader["AccountName"]),
+                        AccountCreateDate= (reader["AccountCreateDate"] is DBNull ? (DateTime?)null : DateTime.Parse(reader["AccountCreateDate"].ToString())),
+                        AccountActivity = (reader["AccountActivity"] is DBNull ? "" : reader["AccountActivity"].ToString()),
                         ProjectId = (reader["ProjectId"] is DBNull ? "" : reader["ProjectId"].ToString()),
                         ProjectName = (string)(reader["ProjectName"] is DBNull ? "" : reader["ProjectName"]),
-                        VCollabId = (reader["VCollabID"] is DBNull ? "" : reader["VCollabID"].ToString()),
-                        CreatedDate = (reader["CreatedDate"] is DBNull ? "" : reader["CreatedDate"].ToString()),
-                        AccountActivity = (reader["AccountActivity"] is DBNull ? "" : reader["AccountActivity"].ToString()),
+                       
+                        ProjectCreateDate = (reader["ProjectCreateDate"] is DBNull ? (DateTime?)null : DateTime.Parse(reader["ProjectCreateDate"].ToString())),
+                       
                         LastWorkLog = (reader["LastWorkLog"] is DBNull ? "" : reader["LastWorkLog"].ToString())
                     };
 
