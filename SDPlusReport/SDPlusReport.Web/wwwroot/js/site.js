@@ -1624,6 +1624,7 @@ function GenerateReportTable(objRpt) {
                 return data; 
             }
         });
+        columns.push({ data: "projectStatus" });
         columns.push({ data: "lastWorkLog" });
 
         tableName = "#tblReportInventory";

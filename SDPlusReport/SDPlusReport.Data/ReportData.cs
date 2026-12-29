@@ -944,13 +944,15 @@ namespace SDPlusReport.Data
                 strQuery.Append("JOIN PROJECTDETAILS PD3 ON PD3.PROJECTID = TTP.PROJECTID ");
                 strQuery.Append("JOIN PROJECTACCMAPPING PAM3 ON PAM3.PROJECTID = PD3.PROJECTID ");
                 strQuery.Append("WHERE PAM3.ACCOUNTID = AD.ORG_ID) AS LastWorkLog, ");
-                strQuery.Append("PD.ProjectID AS ProjectID, PD.Title AS ProjectName ");
+                strQuery.Append("PD.ProjectID AS ProjectID, PD.Title AS ProjectName, ");
+                strQuery.Append("PS.STATUSNAME AS ProjectStatus ");
                 strQuery.Append("FROM ACCOUNTDEFINITION AD ");
                 strQuery.Append("JOIN SDOrganization SDO ON SDO.org_Id= AD.ORG_ID ");
                 strQuery.Append("JOIN PORTALACCOUNTS PA ON PA.AccountID = AD.ORG_ID ");
                 strQuery.Append("JOIN ACCOUNTADDITIONALFIELDS CI ON CI.Instance_Id = PA.AccountID ");
                 strQuery.Append("LEFT JOIN PROJECTACCMAPPING PAM ON PAM.AccountID = PA.AccountID ");
                 strQuery.Append("LEFT JOIN PROJECTDETAILS PD ON PD.ProjectID = PAM.ProjectID ");
+                strQuery.Append("LEFT JOIN PROJECTSTATUS PS ON PS.STATUSID = PD.STATUSID "); 
                 strQuery.Append("LEFT JOIN ACCOUNTADDITIONALFIELDS PACI ON PACI.Instance_Id = PA.AccountID ");
                 strQuery.Append("ORDER BY ClientName, AccountName, ProjectName;");
                 //New Code End
@@ -973,7 +975,7 @@ namespace SDPlusReport.Data
                         ProjectName = (string)(reader["ProjectName"] is DBNull ? "" : reader["ProjectName"]),
                        
                         ProjectCreateDate = (reader["ProjectCreateDate"] is DBNull ? (DateTime?)null : DateTime.Parse(reader["ProjectCreateDate"].ToString())),
-                       
+                        ProjectStatus = (string)(reader["ProjectStatus"] is DBNull ? "" : reader["ProjectStatus"]),
                         LastWorkLog = (reader["LastWorkLog"] is DBNull ? "" : reader["LastWorkLog"].ToString())
                     };
 
